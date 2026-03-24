@@ -1,0 +1,38 @@
+{
+  "name": "llm-agent",
+  "version": "1.0.0",
+  "description": "Universal LLM Agent with ReAct, Memory, Context Compression, and Sub-Agents",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx watch demo-01-basic.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "demo:basic": "tsx demo-01-basic.ts",
+    "demo:memory": "tsx demo-02-memory.ts",
+    "demo:streaming": "tsx demo-03-streaming.ts",
+    "demo:human-loop": "tsx demo-04-human-loop.ts",
+    "demo:reviewer": "tsx demo-05-reviewer.ts",
+    "demo:subagent": "tsx demo-06-subagent.ts",
+    "demo:handoff": "tsx demo-07-handoff.ts",
+    "demo:reasoning": "tsx demo-08-reasoning.ts"
+  },
+  "dependencies": {
+    "@langchain/anthropic": "^0.3.0",
+    "@langchain/community": "^0.3.0",
+    "@langchain/core": "^0.3.0",
+    "@langchain/openai": "^0.3.0",
+    "langchain": "^0.3.0",
+    "tiktoken": "^1.0.22",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@vitest/ui": "^3.2.4",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.2.4"
+  }
+}
