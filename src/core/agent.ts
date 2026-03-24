@@ -4,6 +4,7 @@ import type {
   AgentConfig,
   AgentContext,
   AgentRunResult,
+  AgentSkill,
   AgentToolDef,
   LLMWithTools,
   MemoryMessage,
@@ -30,6 +31,7 @@ export class ReactAgent implements Agent {
   readonly config: AgentConfig;
 
   private tools: Map<string, AgentToolDef> = new Map();
+  private skills: Map<string, AgentSkill> = new Map();
   private compressor = new SummarizationCompressor();
   private totalUsage: TokenUsage = { promptTokens: 0, completionTokens: 0, totalTokens: 0 };
   private circuitBreakerFailures = 0;
@@ -47,6 +49,10 @@ export class ReactAgent implements Agent {
       }
     }
 
+    for (const skill of config.skills ?? []) {
+      this.skills.set(skill.name, { ...skill, enabled: skill.enabled ?? true });
+    }
+
     if (!config.memory) {
       (this.config as AgentConfig).memory = new InMemoryStore();
     }
@@ -56,6 +62,36 @@ export class ReactAgent implements Agent {
     if (tool.name !== "__FINAL_ANSWER__") {
       this.tools.set(tool.name, tool);
     }
+  }
+
+  registerSkill(skill: AgentSkill): void {
+    this.skills.set(skill.name, skill);
+    if (!skill.enabled && skill.enabled !== false) {
+      const s = this.skills.get(skill.name)!;
+      s.enabled = true;
+    }
+  }
+
+  enableSkill(name: string): void {
+    const skill = this.skills.get(name);
+    if (skill) {
+      skill.enabled = true;
+    }
+  }
+
+  disableSkill(name: string): void {
+    const skill = this.skills.get(name);
+    if (skill) {
+      skill.enabled = false;
+    }
+  }
+
+  getSkill(name: string): AgentSkill | undefined {
+    return this.skills.get(name);
+  }
+
+  listSkills(): AgentSkill[] {
+    return Array.from(this.skills.values());
   }
 
   spawnSubAgent(config: Omit<AgentConfig, "parent">): Agent {

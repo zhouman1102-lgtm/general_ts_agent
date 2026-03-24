@@ -9,6 +9,14 @@ export interface AgentToolDef<TInput = unknown, TOutput = unknown> {
   requiresConfirmation?: boolean;
 }
 
+export interface AgentSkill {
+  name: string;
+  description: string;
+  schema?: z.ZodType<any>;
+  execute: (input: unknown, context: AgentContext) => Promise<unknown>;
+  enabled?: boolean;
+}
+
 export interface MemoryMessage {
   role: "user" | "assistant" | "system" | "tool";
   content: string;
@@ -71,6 +79,7 @@ export interface AgentConfig {
   systemPrompt: string;
   llm: BaseLanguageModel;
   tools?: AgentToolDef[];
+  skills?: AgentSkill[];
   memory?: MemoryStore;
   compression?: CompressOptions;
   maxIterations?: number;

@@ -2,6 +2,8 @@ import type { BaseLanguageModel } from "@langchain/core/language_models/base";
 import type {
   Agent,
   AgentConfig,
+  AgentContext,
+  AgentSkill,
   AgentToolDef,
   CompressOptions,
   MemoryStore,
@@ -30,6 +32,11 @@ export class AgentBuilder {
 
   withTool(...tools: AgentToolDef<any, any>[]): this {
     this.config.tools = [...(this.config.tools ?? []), ...tools];
+    return this;
+  }
+
+  withSkill(...skills: AgentSkill[]): this {
+    this.config.skills = [...(this.config.skills ?? []), ...skills];
     return this;
   }
 
@@ -74,6 +81,7 @@ export class AgentBuilder {
       llm: this.config.llm,
       systemPrompt: this.config.systemPrompt,
       tools: this.config.tools ?? [],
+      skills: this.config.skills ?? [],
       memory: this.config.memory ?? new InMemoryStore(),
       compression: this.config.compression,
       maxIterations: this.config.maxIterations ?? 15,
@@ -92,6 +100,18 @@ export function createTool<TInput>(opts: {
   execute: AgentToolDef<TInput>["execute"];
 }): AgentToolDef<TInput> {
   return opts;
+}
+
+export function createSkill(opts: {
+  name: string;
+  description: string;
+  schema?: z.ZodType<any>;
+  execute: (input: unknown, context: AgentContext) => Promise<unknown>;
+}): AgentSkill {
+  return {
+    ...opts,
+    enabled: true,
+  };
 }
 
 export function createSubAgentTool(agent: Agent, description?: string): AgentToolDef<{ task: string }, string> {
